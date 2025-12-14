@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Defender | Epic Space Shooter Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            background: #000;
+            color: #fff;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 15px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid rgba(255, 68, 68, 0.3);
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff4444, #ff8844, #ffaa44);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 68, 68, 0.5);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        .nav-links a:hover {
+            color: #ff4444;
+        }
+
+        /* Hero Section with Game */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 100px 20px 50px;
+        }
+
+        .parallax-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            will-change: transform;
+        }
+
+        .layer-1 {
+            background: radial-gradient(ellipse at bottom, #1a0a00 0%, #000 100%);
+            z-index: 1;
+        }
+
+        .layer-2 {
+            z-index: 2;
+        }
+
+        .layer-3 {
+            z-index: 3;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .game-hero-container {
+            width: 100%;
+            max-width: 1400px;
+            z-index: 10;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 1s ease;
+        }
+
+        .game-header h1 {
+            font-size: 64px;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #ff4444, #ff8844, #ffaa44);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 50px rgba(255, 68, 68, 0.5);
+        }
+
+        .game-header .subtitle {
+            font-size: 24px;
+            color: #ff8844;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .game-header .tagline {
+            font-size: 18px;
+            opacity: 0.8;
+            margin-top: 10px;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Game Container */
+        #game-container {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, rgba(255, 68, 68, 0.1), rgba(255, 136, 68, 0.1));
+            border-radius: 20px;
+            padding: 30px;
+            border: 3px solid rgba(255, 68, 68, 0.5);
+            box-shadow: 0 0 60px rgba(255, 68, 68, 0.3), inset 0 0 30px rgba(255, 68, 68, 0.1);
+            animation: fadeInUp 1s ease 0.3s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #gameCanvas {
+            width: 100%;
+            max-width: 1000px;
+            height: 600px;
+            background: linear-gradient(180deg, #000428 0%, #001a4d 100%);
+            border-radius: 15px;
+            display: block;
+            cursor: crosshair;
+            border: 2px solid rgba(255, 136, 68, 0.3);
+            box-shadow: 0 0 40px rgba(255, 68, 68, 0.2);
+        }
+
+        #game-ui {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            font-size: 22px;
+            font-weight: bold;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        #score, #health, #high-score {
+            padding: 12px 25px;
+            background: rgba(255, 68, 68, 0.2);
+            border-radius: 12px;
+            border: 2px solid rgba(255, 68, 68, 0.4);
+            box-shadow: 0 0 20px rgba(255, 68, 68, 0.2);
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        #game-status {
+            font-size: 28px;
+            color: #ff4444;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(255, 68, 68, 0.8);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+
+        #start-btn {
+            margin: 25px auto;
+            display: block;
+            padding: 18px 50px;
+            font-size: 22px;
+            background: linear-gradient(45deg, #ff4444, #ff6644);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 2px;
+            box-shadow: 0 10px 30px rgba(255, 68, 68, 0.4);
+        }
+
+        #start-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(255, 68, 68, 0.6);
+            background: linear-gradient(45deg, #ff6644, #ff4444);
+        }
+
+        #instructions {
+            text-align: center;
+            margin-top: 25px;
+            opacity: 0.9;
+            font-size: 15px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 136, 68, 0.2);
+        }
+
+        #instructions p {
+            margin: 8px 0;
+            font-size: 15px;
+        }
+
+        #instructions strong {
+            color: #ff8844;
+            font-size: 18px;
+        }
+
+        /* Features Section */
+        .features-section {
+            position: relative;
+            padding: 80px 50px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .features-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .features-container h2 {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 60px;
+            background: linear-gradient(45deg, #ff4444, #ff8844);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, rgba(255, 68, 68, 0.1), rgba(255, 136, 68, 0.1));
+            padding: 35px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 68, 68, 0.3);
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(255, 68, 68, 0.3);
+            border-color: rgba(255, 68, 68, 0.6);
+        }
+
+        .feature-card .icon {
+            font-size: 56px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #ff8844;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .feature-card p {
+            font-size: 16px;
+            opacity: 0.85;
+            line-height: 1.6;
+        }
+
+        /* Leaderboard */
+        .leaderboard-section {
+            position: relative;
+            padding: 80px 50px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .leaderboard-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, rgba(255, 68, 68, 0.1), rgba(255, 136, 68, 0.1));
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid rgba(255, 68, 68, 0.4);
+        }
+
+        .leaderboard-container h2 {
+            text-align: center;
+            font-size: 42px;
+            margin-bottom: 40px;
+            background: linear-gradient(45deg, #ff4444, #ff8844);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+        }
+
+        /* Footer */
+        footer {
+            position: relative;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.95);
+            padding: 40px;
+            text-align: center;
+            border-top: 2px solid rgba(255, 68, 68, 0.3);
+        }
+
+        footer p {
+            opacity: 0.8;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .game-header h1 {
+                font-size: 36px;
+            }
+
+            .game-header .subtitle {
+                font-size: 18px;
+            }
+
+            nav {
+                padding: 15px 20px;
+            }
+
+            .nav-links {
+                gap: 15px;
+                font-size: 12px;
+            }
+
+            #gameCanvas {
+                height: 400px;
+            }
+
+            #game-container {
+                padding: 20px;
+            }
+
+            .features-section, .leaderboard-section {
+                padding: 50px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="logo">⚡ SPACE DEFENDER</div>
+        <ul class="nav-links">
+            <li><a href="#game">Play Now</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#leaderboard">Leaderboard</a></li>
+        </ul>
+    </nav>
+
+    <!-- Parallax Background -->
+    <div class="parallax-bg">
+        <div class="layer layer-1" data-speed="0"></div>
+        <div class="layer layer-2" data-speed="0.3"></div>
+        <div class="layer layer-3" data-speed="0.6"></div>
+    </div>
+
+    <!-- Hero Section with Game -->
+    <div class="hero" id="game">
+        <div class="game-hero-container">
+            <div class="game-header">
+                <div class="subtitle">🚀 The Ultimate</div>
+                <h1>SPACE DEFENDER</h1>
+                <p class="tagline">Navigate the cosmos, collect stars, survive the asteroid storm!</p>
+            </div>
+
+            <div id="game-container">
+                <canvas id="gameCanvas"></canvas>
+                <div id="game-ui">
+                    <div id="score">SCORE: 0</div>
+                    <div id="health">HEALTH: ❤️❤️❤️</div>
+                    <div id="high-score">HIGH: 0</div>
+                </div>
+                <div id="game-status"></div>
+                <button id="start-btn">🎮 START MISSION</button>
+                <div id="instructions">
+                    <p><strong>🎯 MISSION CONTROLS</strong></p>
+                    <p>↑ W - Thrust Up | ↓ S - Thrust Down</p>
+                    <p>← A - Move Left | → D - Move Right</p>
+                    <p>⭐ Collect stars for points | 🪨 Avoid asteroids</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <section class="features-section" id="features">
+        <div class="features-container" data-speed="0.1">
+            <h2>GAME FEATURES</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <span class="icon">🎮</span>
+                    <h3>Smooth Controls</h3>
+                    <p>Responsive WASD or arrow key controls for precise spaceship navigation through hostile space.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="icon">💥</span>
+                    <h3>Epic Effects</h3>
+                    <p>Stunning particle explosions, engine trails, and visual feedback for every action you take.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="icon">🌟</span>
+                    <h3>Score System</h3>
+                    <p>Collect golden stars to boost your score. Beat your high score and become a legend!</p>
+                </div>
+                <div class="feature-card">
+                    <span class="icon">🪨</span>
+                    <h3>Dynamic Enemies</h3>
+                    <p>Randomly spawning asteroids with increasing difficulty keep you on your toes!</p>
+                </div>
+                <div class="feature-card">
+                    <span class="icon">❤️</span>
+                    <h3>Health System</h3>
+                    <p>Three lives to prove your worth. Each hit counts. Can you survive the gauntlet?</p>
+                </div>
+                <div class="feature-card">
+                    <span class="icon">⚡</span>
+                    <h3>Instant Play</h3>
+                    <p>No downloads, no installation. Jump right into the action with one click!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Leaderboard Section -->
+    <section class="leaderboard-section" id="leaderboard">
+        <div class="leaderboard-container" data-speed="0.15">
+            <h2>🏆 TOP DEFENDERS</h2>
+            <p style="text-align: center; font-size: 18px; opacity: 0.8; margin-bottom: 30px;">
+                Your high score is saved in your browser. Keep playing to climb the ranks!
+            </p>
+            <div style="text-align: center; padding: 40px; background: rgba(0,0,0,0.3); border-radius: 10px;">
+                <p style="font-size: 24px; margin-bottom: 15px;">YOUR BEST SCORE</p>
+                <p id="leaderboard-score" style="font-size: 56px; color: #ff8844; font-weight: bold;">0</p>
+                <p style="font-size: 16px; opacity: 0.7; margin-top: 15px;">Keep playing to improve your rank!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>🚀 SPACE DEFENDER - The Ultimate Browser Space Shooter Experience</p>
+        <p style="opacity: 0.6; font-size: 14px;">© 2024 - Built with HTML5 Canvas & JavaScript</p>
+    </footer>
+
+    <script>
+        // Create stars in the background
+        function createStars() {
+            const layer2 = document.querySelector('.layer-2');
+            const layer3 = document.querySelector('.layer-3');
+            
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 3 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                
+                if (i < 75) {
+                    layer2.appendChild(star);
+                } else {
+                    layer3.appendChild(star);
+                }
+            }
+        }
+
+        createStars();
+
+        // Parallax scrolling effect
+        let ticking = false;
+
+        function updateParallax() {
+            const scrolled = window.scrollY;
+            
+            document.querySelectorAll('[data-speed]').forEach(el => {
+                const speed = parseFloat(el.dataset.speed);
+                const yPos = -(scrolled * speed);
+                el.style.transform = `translateY(${yPos}px)`;
+            });
+
+            ticking = false;
+        }
+
+        function requestTick() {
+            if (!ticking) {
+                requestAnimationFrame(updateParallax);
+                ticking = true;
+            }
+        }
+
+        window.addEventListener('scroll', requestTick, { passive: true });
+        updateParallax();
+
+        // ==================== SPACE DEFENDER GAME ====================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const startBtn = document.getElementById('start-btn');
+        const scoreDisplay = document.getElementById('score');
+        const healthDisplay = document.getElementById('health');
+        const highScoreDisplay = document.getElementById('high-score');
+        const leaderboardScore = document.getElementById('leaderboard-score');
+        const gameStatus = document.getElementById('game-status');
+
+        // Set canvas size
+        function resizeCanvas() {
+            const container = document.getElementById('game-container');
+            const rect = container.getBoundingClientRect();
+            canvas.width = Math.min(1000, rect.width - 60);
+            canvas.height = 600;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Game variables
+        let gameRunning = false;
+        let score = 0;
+        let health = 3;
+        let highScore = parseInt(localStorage.getItem('spaceDefenderHighScore') || '0');
+        let keys = {};
+        let animationId;
+
+        // Update displays
+        highScoreDisplay.textContent = `HIGH: ${highScore}`;
+        leaderboardScore.textContent = highScore;
+
+        // Player ship
+        const player = {
+            x: 100,
+            y: 300,
+            width: 40,
+            height: 30,
+            speed: 6,
+            vx: 0,
+            vy: 0
+        };
+
+        // Game objects
+        let stars = [];
+        let asteroids = [];
+        let collectibles = [];
+        let particles = [];
+        let explosions = [];
+
+        function init() {
+            stars = [];
+            asteroids = [];
+            collectibles = [];
+            particles = [];
+            explosions = [];
+            
+            // Background stars
+            for (let i = 0; i < 120; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2.5,
+                    speed: Math.random() * 3 + 1
+                });
+            }
+            
+            // Initial objects
+            for (let i = 0; i < 3; i++) {
+                spawnAsteroid();
+            }
+            
+            for (let i = 0; i < 2; i++) {
+                spawnCollectible();
+            }
+        }
+
+        function spawnAsteroid() {
+            asteroids.push({
+                x: canvas.width + 60,
+                y: Math.random() * (canvas.height - 80) + 40,
+                size: Math.random() * 35 + 25,
+                speed: Math.random() * 4 + 2.5,
+                rotation: 0,
+                rotationSpeed: (Math.random() - 0.5) * 0.12
+            });
+        }
+
+        function spawnCollectible() {
+            collectibles.push({
+                x: canvas.width + 60,
+                y: Math.random() * (canvas.height - 60) + 30,
+                size: 18,
+                speed: Math.random() * 2.5 + 3.5,
+                rotation: 0,
+                pulse: 0
+            });
+        }
+
+        function createParticles(x, y, color, count = 15) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 10,
+                    vy: (Math.random() - 0.5) * 10,
+                    size: Math.random() * 5 + 2,
+                    color: color,
+                    life: 1
+                });
+            }
+        }
+
+        function createExplosion(x, y) {
+            explosions.push({
+                x: x,
+                y: y,
+                radius: 5,
+                maxRadius: 60,
+                life: 1
+            });
+        }
+
+        function drawPlayer() {
+            ctx.save();
+            ctx.translate(player.x, player.y);
+            
+            // Ship body
+            ctx.fillStyle = '#ff4444';
+            ctx.strokeStyle = '#ff8844';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(25, 0);
+            ctx.lineTo(-18, -16);
+            ctx.lineTo(-12, 0);
+            ctx.lineTo(-18, 16);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            // Cockpit
+            const gradient = ctx.createRadialGradient(8, 0, 0, 8, 0, 10);
+            gradient.addColorStop(0, '#ffff88');
+            gradient.addColorStop(1, '#ff8844');
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(8, 0, 10, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Engine glow
+            const engineGlow = Math.random() * 0.5 + 0.5;
+            ctx.fillStyle = `rgba(255, 100, 50, ${engineGlow})`;
+            ctx.beginPath();
+            ctx.moveTo(-18, -10);
+            ctx.lineTo(-30 - Math.random() * 5, 0);
+            ctx.lineTo(-18, 10);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Engine particles
+            if (gameRunning && Math.random() > 0.3) {
+                particles.push({
+                    x: player.x - 20,
+                    y: player.y + (Math.random() - 0.5) * 15,
+                    vx: Math.random() * -3 - 2,
+                    vy: (Math.random() - 0.5) * 2,
+                    size: Math.random() * 3 + 1,
+                    color: Math.random() > 0.5 ? '#ff8844' : '#ffaa44',
+                    life: 0.6
+                });
+            }
+            
+            ctx.restore();
+        }
+
+        function drawAsteroid(asteroid) {
+            ctx.save();
+            ctx.translate(asteroid.x, asteroid.y);
+            ctx.rotate(asteroid.rotation);
+            
+            // Shadow
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+            ctx.beginPath();
+            const sides = 8;
+            for (let i = 0; i < sides; i++) {
+                const angle = (i / sides) * Math.PI * 2;
+                const radius = asteroid.size * (0.85 + Math.sin(i * 1.5) * 0.15);
+                const x = Math.cos(angle) * radius + 3;
+                const y = Math.sin(angle) * radius + 3;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill();
+            
+            // Asteroid body
+            const gradient = ctx.createRadialGradient(-5, -5, 0, 0, 0, asteroid.size);
+            gradient.addColorStop(0, '#998877');
+            gradient.addColorStop(1, '#554433');
+            ctx.fillStyle = gradient;
+            ctx.strokeStyle = '#443322';
+            ctx.lineWidth = 2;
+            
+            ctx.beginPath();
+            for (let i = 0; i < sides; i++) {
+                const angle = (i / sides) * Math.PI * 2;
+                const radius = asteroid.size * (0.85 + Math.sin(i * 1.5) * 0.15);
+                const x = Math.cos(angle) * radius;
+                const y = Math.sin(angle) * radius;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            ctx.restore();
+        }
+
+        function drawCollectible(star) {
+            ctx.save();
+            ctx.translate(star.x, star.y);
+            ctx.rotate(star.rotation);
+            
+            // Outer glow with pulse
+            const pulseSize = 1 + Math.sin(star.pulse) * 0.3;
+            const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, star.size * 2.5 * pulseSize);
+            gradient.addColorStop(0, 'rgba(255, 215, 0, 0.8)');
+            gradient.addColorStop(0.5, 'rgba(255, 215, 0, 0.3)');
+            gradient.addColorStop(1, 'rgba(255, 215, 0, 0)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(-star.size * 3, -star.size * 3, star.size * 6, star.size * 6);
+            
+            // Star shape
+            ctx.fillStyle = '#ffd700';
+            ctx.strokeStyle = '#ffaa00';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const angle = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+                const x = Math.cos(angle) * star.size;
+                const y = Math.sin(angle) * star.size;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            ctx.restore();
+        }
+
+        function update() {
+            if (!gameRunning) return;
+
+            // Background stars
+            stars.forEach(star => {
+                star.x -= star.speed;
+                if (star.x < 0) {
+                    star.x = canvas.width;
+                    star.y = Math.random() * canvas.height;
+                }
+            });
+
+            // Player movement with momentum
+            if (keys['ArrowUp'] || keys['w'] || keys['W']) {
+                player.vy = Math.max(player.vy - 0.5, -player.speed);
+            }
+            if (keys['ArrowDown'] || keys['s'] || keys['S']) {
+                player.vy = Math.min(player.vy + 0.5, player.speed);
+            }
+            if (keys['ArrowLeft'] || keys['a'] || keys['A']) {
+                player.vx = Math.max(player.vx - 0.5, -player.speed);
+            }
+            if (keys['ArrowRight'] || keys['d'] || keys['D']) {
+                player.vx = Math.min(player.vx + 0.5, player.speed);
+            }
+
+            // Apply friction
+            player.vx *= 0.92;
+            player.vy *= 0.92;
+
+            // Update position
+            player.x += player.vx;
+            player.y += player.vy;
+
+            // Boundaries
+            player.x = Math.max(30, Math.min(canvas.width - 30, player.x));
+            player.y = Math.max(20, Math.min(canvas.height - 20, player.y));
+
+            // Update asteroids
+            asteroids.forEach((asteroid, index) => {
+                asteroid.x -= asteroid.speed;
+                asteroid.rotation += asteroid.rotationSpeed;
+
+                // Collision detection
+                const dx = player.x - asteroid.x;
+                const dy = player.y - asteroid.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < asteroid.size + 18) {
+                    health--;
+                    healthDisplay.textContent = 'HEALTH: ' + '❤️'.repeat(health);
+                    createParticles(player.x, player.y, '#ff4444', 25);
+                    createExplosion(asteroid.x, asteroid.y);
+                    asteroids.splice(index, 1);
+                    
+                    if (health <= 0) {
+                        gameOver();
+                    }
+                }
+
+                if (asteroid.x < -asteroid.size - 60) {
+                    asteroids.splice(index, 1);
+                }
+            });
+
+            // Spawn asteroids
+            if (Math.random() < 0.025) {
+                spawnAsteroid();
+            }
+
+            // Update collectibles
+            collectibles.forEach((star, index) => {
+                star.x -= star.speed;
+                star.rotation += 0.06;
+                star.pulse += 0.1;
+
+                const dx = player.x - star.x;
+                const dy = player.y - star.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < star.size + 18) {
+                    score += 10;
+                    scoreDisplay.textContent = 'SCORE: ' + score;
+                    createParticles(star.x, star.y, '#ffd700', 20);
+                    collectibles.splice(index, 1);
+                }
+
+                if (star.x < -star.size - 30) {
+                    collectibles.splice(index, 1);
+                }
+            });
+
+            // Spawn collectibles
+            if (Math.random() < 0.02) {
+                spawnCollectible();
+            }
+
+            // Update particles
+            particles.forEach((particle, index) => {
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+                particle.vx *= 0.98;
+                particle.vy *= 0.98;
+                particle.life -= 0.02;
+                
+                if (particle.life <= 0) {
+                    particles.splice(index, 1);
+                }
+            });
+
+            // Update explosions
+            explosions.forEach((explosion, index) => {
+                explosion.radius += 3;
+                explosion.life -= 0.05;
+                
+                if (explosion.life <= 0) {
+                    explosions.splice(index, 1);
+                }
+            });
+        }
+
+        function draw() {
+            // Clear with trail effect
+            ctx.fillStyle = 'rgba(0, 4, 40, 0.25)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Background stars
+            stars.forEach(star => {
+                ctx.fillStyle = `rgba(255, 255, 255, ${0.5 + Math.random() * 0.5})`;
+                ctx.fillRect(star.x, star.y, star.size, star.size);
+            });
+
+            // Explosions
+            explosions.forEach(explosion => {
+                ctx.globalAlpha = explosion.life;
+                ctx.strokeStyle = '#ff4444';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(explosion.x, explosion.y, explosion.radius, 0, Math.PI * 2);
+                ctx.stroke();
+                
+                ctx.strokeStyle = '#ff8844';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(explosion.x, explosion.y, explosion.radius * 0.7, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            });
+
+            // Particles
+            particles.forEach(particle => {
+                ctx.fillStyle = particle.color;
+                ctx.globalAlpha = particle.life;
+                ctx.beginPath();
+                ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            });
+
+            // Game objects
+            asteroids.forEach(drawAsteroid);
+            collectibles.forEach(drawCollectible);
+            drawPlayer();
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        function startGame() {
+            gameRunning = true;
+            score = 0;
+            health = 3;
+            player.x = 100;
+            player.y = 300;
+            player.vx = 0;
+            player.vy = 0;
+            
+            scoreDisplay.textContent = 'SCORE: 0';
+            healthDisplay.textContent = 'HEALTH: ❤️❤️❤️';
+            gameStatus.textContent = '';
+            startBtn.style.display = 'none';
+            
+            init();
+            gameLoop();
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            cancelAnimationFrame(animationId);
+            
+            // Update high score
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('spaceDefenderHighScore', highScore);
+                highScoreDisplay.textContent = `HIGH: ${highScore}`;
+                leaderboardScore.textContent = highScore;
+                gameStatus.textContent = `🎉 NEW HIGH SCORE: ${score}! 🎉`;
+            } else {
+                gameStatus.textContent = `MISSION FAILED! SCORE: ${score}`;
+            }
+            
+            startBtn.textContent = '🔄 RETRY MISSION';
+            startBtn.style.display = 'block';
+            
+            // Create final explosion
+            createExplosion(player.x, player.y);
+            createParticles(player.x, player.y, '#ff4444', 40);
+        }
+
+        // Event listeners
+        startBtn.addEventListener('click', startGame);
+
+        window.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+                e.preventDefault();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Initialize
+        init();
+        draw();
+    </script>
+</body>
+</html>
